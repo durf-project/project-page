@@ -29,7 +29,7 @@ def data_uri(url):
 
 html = PAGE.read_text()
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: "<style>\n" + local(m[1]).read_text() + "\n</style>", html)
-html = re.sub(r'<script src="([^"]+)"></script>', lambda m: "<script>\n" + local(m[1]).read_text() + "\n</script>", html)
+html = re.sub(r'<script src="([^"]+)"></script>', lambda m: "<script>\n" + local(m[1]).read_text().replace("</script", "<\\/script") + "\n</script>", html)
 html = re.sub(r'<img ([^>]*?)src="([^"]+\.svg)"', lambda m: f'<img {m[1]}src="{data_uri(m[2])}"', html)
 html = re.sub(r'<link rel="(icon|canonical)"[^>]*>\n', "", html)
 if FRAGMENT:
