@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en" data-accent="blue" data-feedback-repo="project-page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>DURF and BROCCOLI</title>
+<meta name="description" content="DURF and BROCCOLI are two projects around one shared resource, the Dutch Scholarly Knowledge Corpus: DURF takes care of it, BROCCOLI puts it to use. An infographic with a guided tour.">
+<link rel="canonical" href="https://durf-project.github.io/project-page/durf-and-broccoli/">
+<meta property="og:title" content="DURF and BROCCOLI: two sides of the same medal">
+<meta property="og:description" content="Two projects, one shared resource: the Dutch Scholarly Knowledge Corpus.">
+<meta property="og:image" content="https://durf-project.github.io/durf-design-system/assets/durf-og.png">
+<link rel="icon" type="image/svg+xml" href="https://durf-project.github.io/durf-design-system/assets/favicon.svg">
+<!-- DURF design system: Oat, tokens and the shared top bar (durf-nav.js without defer). -->
+<link rel="stylesheet" href="https://durf-project.github.io/durf-design-system/lib/oat.min.css">
+<link rel="stylesheet" href="https://durf-project.github.io/durf-design-system/durf.css">
+<script src="https://durf-project.github.io/durf-design-system/durf-nav.js"></script>
+<style>
+/* Layout: one large canvas (4000 x 2450 units) with both information chains on top and the
+   Corpus medal in the middle below; the tour pans and zooms a camera over it. */
+:root {
+  --broc: light-dark(#4E8A22, #8CCB5A);          /* BROCCOLI green, not a DURF theme colour */
+  --broc-tint: color-mix(in srgb, var(--broc) 14%, var(--background));
+  --durf: var(--accent-solid);
+  --durf-tint: color-mix(in srgb, var(--durf) 12%, var(--background));
+  --dim: color-mix(in srgb, var(--background) 78%, transparent);
+  --stage-w: 4000; --stage-h: 2450;
+}
+body { background: var(--background); color: var(--foreground); }
+.db-page { max-width: 88rem; margin: 0 auto; padding-block: 2rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.db-head { display: grid; gap: .75rem; max-width: 52rem; }
+.db-head .kicker { font: 700 .8125rem/1.2 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); margin: 0; }
+.db-head h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.1; text-wrap: balance; }
+.db-head h1 .d { color: var(--durf); } .db-head h1 .b { color: var(--broc); }
+.db-head p { margin: 0; font-size: 1.125rem; color: var(--muted-foreground); text-wrap: pretty; }
+.db-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .5rem; }
+.db-actions .hint { color: var(--muted-foreground); font-size: .875rem; }
+button.db-start { font: 700 1.0625rem/1 var(--font-heading); padding: .85rem 1.4rem; border-radius: 999px; display: inline-flex; gap: .55rem; align-items: center; }
+
+/* The canvas, at rest: scaled to the width of the page. */
+.db-frame { position: relative; margin-top: 2rem; width: 100%; aspect-ratio: 4000 / 2450; max-width: 100%;
+  border-radius: var(--radius-large, 1rem); background: var(--surface); overflow: hidden; border: 1px solid var(--border); }
+.db-stage { position: absolute; left: 0; top: 0; width: 4000px; height: 2450px; transform-origin: 0 0; }
+.db-stage.is-moving { transition: transform .9s cubic-bezier(.45, .05, .25, 1); }
+@media (prefers-reduced-motion: reduce) { .db-stage.is-moving { transition: none; } }
+
+.db-chain { position: absolute; top: 260px; width: 1900px; height: 1000px; background: #fff; border-radius: 28px;
+  box-shadow: 0 0 0 4px var(--border); overflow: hidden; }
+.db-chain img { display: block; width: 1900px; height: 1000px; max-width: none; }
+.db-chain.durf { left: 40px; } .db-chain.broc { left: 2060px; }
+.db-label { position: absolute; top: 40px; width: 1900px; display: grid; gap: 6px; }
+.db-label.durf { left: 40px; } .db-label.broc { left: 2060px; }
+.db-label .name { font: 900 96px/1 var(--font-heading); margin: 0; display: flex; align-items: baseline; gap: 28px; }
+.db-label.durf .name { color: var(--durf); } .db-label.broc .name { color: var(--broc); }
+.db-label .name small { font: 700 40px/1 var(--font-sans); color: var(--muted-foreground); letter-spacing: .02em; }
+.db-label .what { font: 600 46px/1.2 var(--font-sans); margin: 0; color: var(--foreground); }
+
+/* The bridge between the chains */
+.db-overlay { position: absolute; inset: 0; width: 4000px; height: 2450px; pointer-events: none; overflow: visible; }
+.db-overlay .bridge { fill: none; stroke: var(--foreground); stroke-width: 9; stroke-dasharray: 26 18; stroke-linecap: round; }
+.db-overlay .head { fill: var(--foreground); }
+.db-overlay .back { fill: none; stroke: var(--broc); stroke-width: 9; stroke-dasharray: 26 18; stroke-linecap: round; }
+.db-overlay .flow-durf { fill: none; stroke: var(--durf); stroke-width: 12; stroke-linecap: round; }
+.db-overlay .flow-broc { fill: none; stroke: var(--broc); stroke-width: 12; stroke-linecap: round; }
+.db-overlay .loop { fill: none; stroke: var(--muted-foreground); stroke-width: 8; stroke-dasharray: 4 16; stroke-linecap: round; }
+.db-pill { position: absolute; transform: translate(-50%, -50%); background: var(--card); color: var(--foreground);
+  border: 4px solid var(--foreground); border-radius: 999px; padding: 18px 34px; font: 800 40px/1.15 var(--font-heading); white-space: nowrap; text-align: center; }
+.db-pill small { display: block; font: 600 30px/1.2 var(--font-sans); color: var(--muted-foreground); }
+
+/* The medal */
+.db-medal { position: absolute; left: 1610px; top: 1440px; width: 780px; height: 780px; border-radius: 50%;
+  background: conic-gradient(from 180deg, var(--durf) 0 50%, var(--broc) 50% 100%); padding: 34px; }
+.db-medal .face { width: 100%; height: 100%; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.db-medal img { width: 82%; height: auto; max-width: none; }
+.db-medal .side { position: absolute; top: 50%; transform: translateY(-50%); font: 900 44px/1 var(--font-heading); padding: 14px 26px; border-radius: 999px; }
+.db-medal .side.care { right: calc(100% + 22px); background: var(--durf); color: var(--accent-on); }
+.db-medal .side.use { left: calc(100% + 22px); background: var(--broc); color: light-dark(#fff, #0d1a05); }
+.db-corpus-cap { position: absolute; left: 1300px; top: 2250px; width: 1400px; text-align: center; margin: 0;
+  font: 600 38px/1.3 var(--font-sans); color: var(--muted-foreground); }
+.db-corpus-cap strong { display: block; font: 900 50px/1.15 var(--font-heading); color: var(--foreground); }
+
+/* The two sides, as cards */
+.db-card { position: absolute; top: 1440px; width: 1160px; min-height: 740px; padding: 54px 60px; border-radius: 36px; display: grid; gap: 26px; grid-template-rows: auto 1fr auto; }
+.db-card.durf { left: 160px; background: var(--durf-tint); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--durf) 40%, transparent); }
+.db-card.broc { left: 2680px; background: var(--broc-tint); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--broc) 40%, transparent); }
+.db-card h2 { margin: 0; font: 900 64px/1.05 var(--font-heading); }
+.db-card.durf h2 { color: var(--durf); } .db-card.broc h2 { color: var(--broc); }
+.db-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+.db-card li { font: 600 42px/1.25 var(--font-sans); padding-left: 56px; position: relative; }
+.db-card li::before { content: ""; position: absolute; left: 0; top: .35em; width: 28px; height: 28px; border-radius: 50%; background: currentColor; opacity: .25; }
+.db-card .loop-line { font: 700 40px/1.25 var(--font-heading); color: var(--muted-foreground); margin: 6px 0 0; }
+
+/* Spotlight: the rest of the canvas dims, the highlighted rectangles get an outline (canvas units) */
+.db-mask { position: absolute; inset: 0; width: 4000px; height: 2450px; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+.db-mask path { fill: var(--dim); fill-rule: evenodd; }
+.is-touring .db-mask.on { opacity: 1; }
+.db-spot { position: absolute; border-radius: 34px; box-shadow: 0 0 0 10px var(--durf) inset;
+  transition: all .9s cubic-bezier(.45, .05, .25, 1); pointer-events: none; opacity: 0; }
+.db-spot.broc-c { box-shadow: 0 0 0 10px var(--broc) inset; }
+.db-spot.both-c { box-shadow: 0 0 0 10px var(--foreground) inset; }
+.is-touring .db-spot.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .db-spot, .db-mask { transition: none; } }
+
+/* Tour mode: the frame fills the screen, the caption sits at the bottom. */
+.is-touring { overflow: hidden; }
+.db-frame.tour { position: fixed; inset: 0; z-index: 100; margin: 0; aspect-ratio: auto; border: 0; border-radius: 0; width: 100%; height: 100%; }
+.db-panel { position: fixed; z-index: 101; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(56rem, calc(100% - 2rem)); background: var(--card); color: var(--card-foreground); border-radius: 1rem;
+  box-shadow: 0 .75rem 2.5rem rgba(0,0,0,.25); border: 1px solid var(--border); padding: 1rem 1.25rem; display: grid; gap: .5rem; }
+.db-panel[hidden] { display: none; }
+.db-panel .row1 { display: flex; align-items: center; gap: .75rem; }
+.db-panel .count { font: 700 .8125rem/1 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.db-panel .bar { flex: 1; height: 4px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.db-panel .bar i { display: block; height: 100%; background: var(--durf); width: 0; transition: width .4s ease; }
+.db-panel h2 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1.15; }
+.db-panel .cap { margin: 0; font-size: clamp(1rem, 1.7vw, 1.25rem); line-height: 1.4; text-wrap: pretty; }
+.db-panel .notes { margin: 0; padding: .75rem 1rem; border-radius: .75rem; background: var(--muted); font-size: 1rem; line-height: 1.5; max-height: 30vh; overflow: auto; }
+.db-panel .notes[hidden] { display: none; }
+.db-panel .ctrl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.db-panel .ctrl .sp { flex: 1; }
+.db-panel .ctrl button { padding: .55rem 1rem; }
+.db-panel .keys { color: var(--muted-foreground); font-size: .8125rem; }
+@media (max-width: 40rem) { .db-panel .keys { display: none; } }
+
+/* The story as text, below the canvas */
+.db-story { margin-top: 3rem; display: grid; gap: 1.5rem; max-width: 52rem; }
+.db-story h2 { margin: 0; }
+.db-story ol { margin: 0; padding-left: 1.5rem; display: grid; gap: 1rem; }
+.db-story li h3 { margin: 0 0 .25rem; font-size: 1.125rem; }
+.db-story li p { margin: 0; }
+.db-story details { border: 1px solid var(--border); border-radius: .75rem; padding: .25rem 1rem; }
+.db-story details[open] { padding-bottom: 1rem; }
+.db-story summary { font-weight: 700; cursor: pointer; padding: .5rem 0; }
+.db-script li p.say { color: var(--foreground); }
+.db-script li p.show { color: var(--muted-foreground); font-size: .9375rem; }
+.db-foot { margin-top: 3rem; color: var(--muted-foreground); font-size: .875rem; max-width: 52rem; }
+</style>
+</head>
+<body>
+<main class="db-page">
+  <header class="db-head">
+    <p class="kicker">DURF · BROCCOLI · explainer</p>
+    <h1><span class="d">DURF</span> and <span class="b">BROCCOLI</span>: two sides of the same medal</h1>
+    <p>Two projects, not products, around one shared resource: the Dutch Scholarly Knowledge Corpus. DURF takes care of it at the source. BROCCOLI brings it together and puts it to use.</p>
+    <div class="db-actions">
+      <button type="button" class="db-start" id="db-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Start the tour</button>
+      <span class="hint">Arrow keys, space or a presenter clicker move through the steps. N shows the speaker notes.</span>
+    </div>
+  </header>
+
+  <div class="db-frame" id="db-frame">
+    <div class="db-stage" id="db-stage">
+      <div class="db-label durf">
+        <p class="name">DURF <small>Dutch Repository Federation · project 2026 to 2030</small></p>
+        <p class="what">A federated ecosystem of repositories: stored resiliently, available, validated</p>
+      </div>
+      <div class="db-label broc">
+        <p class="name">BROCCOLI <small>SURF project</small></p>
+        <p class="what">A central data hub for open research information: together, bite-sized, for analysis</p>
+      </div>
+      <div class="db-chain durf"><img src="https://durf-project.github.io/position-paper/assets/durf-information-chain.svg" alt="The DURF information chain: repositories and CRIS systems at the universities, harvested and validated by OpenAIRE into the OpenAIRE Graph, enriched metadata back to the repositories, and the Graph feeding the Netherlands Research Portal and preservation in the KB e-Depot with its URN resolver" width="1900" height="1000"></div>
+      <div class="db-chain broc"><img src="broccoli-information-chain.svg" alt="The same chain for BROCCOLI: the same Dutch sources plus OpenAlex, OpenAIRE and Crossref, harvested into the BROCCOLI ORI data hub (bronze, silver, gold) and served as data products to analytics dashboards, graph analysis and a search index, with data contracts where data is handed over" width="1900" height="1000"></div>
+
+      <svg class="db-overlay" viewBox="0 0 4000 2450" aria-hidden="true">
+        <!-- bridge: from the OpenAIRE Graph (DURF) to the open indexes BROCCOLI harvests -->
+        <path class="bridge" d="M1944,670 C2010,670 1990,353 2060,353 L2124,353"/>
+        <path class="head" d="M2134,353 l-38,-22 v44 z"/>
+        <path class="loop" d="M2000,560 L2000,1290"/>
+        <!-- and back: quality monitoring and feedback from BROCCOLI to the federation -->
+        <path class="back" d="M2056,880 C1990,880 2010,1000 1956,1000"/>
+        <path d="M1944,1000 l38,-22 v44 z" fill="var(--broc)"/>
+        <!-- DURF's own data contract: what repositories and CRIS deliver to OpenAIRE (Open Data Contract Standard) -->
+        <g transform="translate(525 592)"><rect width="36" height="46" rx="5" fill="#fff" stroke="var(--durf)" stroke-width="3"/><path d="M8,25 L15,34 L29,14" fill="none" stroke="var(--durf)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <!-- DURF cares for the Corpus, BROCCOLI draws from it -->
+        <path class="flow-durf" d="M1330,1830 L1405,1830"/><path d="M1440,1830 l-40,-24 v48 z" fill="var(--durf)"/>
+        <path class="flow-broc" d="M2560,1830 L2645,1830"/><path d="M2680,1830 l-40,-24 v48 z" fill="var(--broc)"/>
+        <!-- the loop of use and care -->
+        <path class="loop" d="M1560,1500 C1700,1360 2300,1360 2440,1500"/>
+        <path class="loop" d="M2440,2160 C2300,2300 1700,2300 1560,2160"/>
+      </svg>
+      <div class="db-pill" style="left:2000px;top:1345px">DURF's output is BROCCOLI's input<small>and back: quality monitoring and feedback to the repositories</small></div>
+
+      <div class="db-card durf">
+        <h2>DURF takes care</h2>
+        <ul>
+          <li>Stores research information resiliently, at the source, in the repositories of the institutions</li>
+          <li>Makes it available: the Netherlands Research Portal, the KB e-Depot, open indexes</li>
+          <li>Validates and enriches it; each institution decides what it accepts</li>
+        </ul>
+        <p class="loop-line">Maintained, so people trust it</p>
+      </div>
+      <div class="db-medal" id="db-medal">
+        <span class="side care">Care</span>
+        <div class="face"><img src="../assets/img/scholarly-corpus-logo+text.svg" alt="The Dutch Scholarly Knowledge Corpus, a shared resource"></div>
+        <span class="side use">Use</span>
+      </div>
+      <p class="db-corpus-cap"><strong>Dutch Scholarly Knowledge Corpus</strong>Publicly funded, published scholarly works: a commons, about 3.4 million works</p>
+      <div class="db-card broc">
+        <h2>BROCCOLI puts it to use</h2>
+        <ul>
+          <li>Brings open research information together in one hub: Dutch CRIS data, OpenAlex, OpenAIRE, Crossref</li>
+          <li>Refines it in layers: bronze, silver, gold</li>
+          <li>Serves bite-sized data products to services that need trustworthy data</li>
+        </ul>
+        <p class="loop-line">Used, so people value it</p>
+      </div>
+
+      <svg class="db-mask" id="db-mask" viewBox="0 0 4000 2450" aria-hidden="true"><path d=""/></svg>
+      <div class="db-spot" id="db-spot"></div>
+      <div class="db-spot" id="db-spot2"></div>
+      <div class="db-spot" id="db-spot3"></div>
+    </div>
+  </div>
+
+  <section class="db-panel" id="db-panel" hidden aria-live="polite" aria-label="Tour">
+    <div class="row1"><span class="count" id="db-count">1 / 12</span><span class="bar"><i id="db-bar"></i></span></div>
+    <h2 id="db-title"></h2>
+    <p class="cap" id="db-cap"></p>
+    <p class="notes" id="db-notes" hidden></p>
+    <div class="ctrl">
+      <button type="button" class="outline" id="db-prev">Previous</button>
+      <button type="button" id="db-next">Next</button>
+      <span class="sp"></span>
+      <span class="keys">← → to move · N notes · Esc to close</span>
+      <button type="button" class="ghost" id="db-notes-btn" aria-pressed="false">Speaker notes</button>
+      <button type="button" class="ghost" id="db-close">Close</button>
+    </div>
+  </section>
+
+  <section class="db-story" aria-labelledby="story-h">
+    <h2 id="story-h">The story, step by step</h2>
+    <ol id="db-story-list"></ol>
+    <details class="db-script">
+      <summary>Presenter script</summary>
+      <div id="db-script"></div>
+    </details>
+  </section>
+
+  <p class="db-foot">The DURF information chain is the picture from the <a href="https://durf-project.github.io/position-paper/">DURF position paper</a>; the BROCCOLI chain is a copy of it, drawn for this page. The link between the two comes from <a href="https://durf-project.github.io/durf-data-mesh-architecture/">the DURF data mesh write-up</a>. The dashboards, graph analysis and search index are examples of services, not a list of BROCCOLI deliverables. Text drafted with AI assistance and reviewed by Maurice Vanderfeesten.</p>
+</main>
+
+<script>
+/* Tour steps. Regions are rectangles in canvas units (4000 x 2450): [x, y, width, height].
+   `spots` are the highlighted rectangles; the camera fits all of them. */
+const R = {
+  overview: [[0, 0, 4000, 2450]],
+  both: [[20, 20, 3960, 1260]],
+  title: [[20, 20, 3960, 1260]],
+  'durf-chain': [[40, 30, 1900, 1240]],
+  'broccoli-chain': [[2060, 30, 1900, 1240]],
+  'durf-sources': [[90, 270, 400, 990]],
+  'durf-openaire': [[580, 470, 880, 500]],
+  'durf-services': [[1430, 580, 490, 500]],
+  'broccoli-sources': [[2110, 270, 520, 990]],
+  'broccoli-hub': [[2500, 580, 900, 420]],
+  'swap-hub': [[580, 470, 880, 500], [2500, 580, 900, 420]],
+  'swap-services': [[1430, 580, 490, 500], [3450, 580, 490, 500]],
+  'broccoli-services': [[3450, 580, 490, 500]],
+  'broccoli-contracts': [[2512, 590, 66, 76], [3468, 746, 64, 74], [3585, 1130, 340, 72]],
+  contracts: [[500, 575, 86, 110], [2500, 575, 90, 110], [3455, 735, 90, 100]],
+  bridge: [[1440, 260, 1120, 1160]],
+  'bridge-back': [[90, 480, 410, 420], [1925, 840, 150, 190], [2500, 790, 880, 190]],
+  corpus: [[1450, 1400, 1100, 1010]],
+  'durf-card': [[140, 1420, 1200, 760]],
+  'broccoli-card': [[2660, 1420, 1200, 760]],
+  'care-use': [[120, 1405, 3760, 1020]]
+};
+/* Where the camera should frame more than the highlighted rectangles. */
+const CAM = { 'broccoli-contracts': [2060, 240, 1900, 1040], contracts: [20, 240, 3960, 1040], 'bridge-back': [20, 240, 3960, 1200] };
+const camRect = (st) => CAM[st.region] || union(R[st.region] || R.overview);
+const TONE = { durf: '', broc: 'broc-c', both: 'both-c' };
+/* STEPS:start (generated from script.md by tools/durf-and-broccoli-steps.py; edit script.md) */
+const STEPS = [
+ {
+  "region": "overview",
+  "tone": "both",
+  "title": "Two projects, one shared resource",
+  "caption": "Left: the DURF information chain. Right: the same chain, copied for BROCCOLI. In the middle: the Dutch Scholarly Knowledge Corpus, the resource both projects work on.",
+  "say": "Hello everyone. Eileen asked me to explain how DURF and BROCCOLI relate. So I made one picture. On the left you see the DURF information chain. On the right you see a copy of it, for BROCCOLI. And in the middle, at the bottom, you see the thing they both work on. I will walk you through it."
+ },
+ {
+  "region": "title",
+  "tone": "both",
+  "title": "Projects, not products",
+  "caption": "DURF and BROCCOLI are projects, not products. DURF serves a federated ecosystem of repositories. BROCCOLI builds a central data hub for open research information.",
+  "say": "First, one important point. DURF and BROCCOLI are projects. They are not products. So we should not compare them like two tools where you pick one. They have different jobs. DURF serves a federated ecosystem of repositories. BROCCOLI builds a central data hub for open research information. That means one place where the data comes together. Federated and central sound like opposites. Today I want to show you that they fit together."
+ },
+ {
+  "region": "durf-sources",
+  "tone": "durf",
+  "title": "DURF: the data stays at the source",
+  "caption": "CRIS systems and institutional repositories, run by the university libraries, hold the authoritative records and full texts. Publishing platforms feed them. No single point of failure.",
+  "say": "Let us start with DURF. DURF is the Dutch Repository Federation. It is a project of the Dutch university libraries, the KB National Library and partners. Here, on the left, are the sources. The research information systems, the CRIS. And the institutional repositories, with literature, data and software. Publishing platforms feed full texts and CC0 metadata into them. The important idea is this: the authoritative records and full texts stay at the universities. The system is federated. So there is no single point of failure."
+ },
+ {
+  "region": "durf-openaire",
+  "tone": "durf",
+  "title": "Validated information, with feedback to the source",
+  "caption": "OpenAIRE harvests and validates the metadata, builds the OpenAIRE Graph, and sends enrichment suggestions back. The institutions decide what they accept.",
+  "say": "Inside the dashed area, DURF works with OpenAIRE. OpenAIRE harvests the metadata from the repositories and validates it. It deduplicates and enriches it in the OpenAIRE Graph. Then, and this is the key part, the enrichment suggestions go back to the repositories. You see the arrow going back. The institutions decide what they accept. So the quality is improved at the source, and the source stays in charge. This is how DURF makes sure the information is validated."
+ },
+ {
+  "region": "durf-services",
+  "tone": "durf",
+  "title": "Available, preserved and resilient",
+  "caption": "The Netherlands Research Portal shows Dutch output. The KB e-Depot preserves it, with the KB URN resolver. Goal: open, findable and resilient in commercial and geopolitical turbulence.",
+  "say": "From the Graph, the information goes to the services. The Netherlands Research Portal shows the Dutch research output. The KB e-Depot preserves it for the long term, together with the KB URN resolver. So DURF makes sure research information is stored resiliently, is made available, and contains validated information. The mission is to keep it open, findable and accessible, also in times of commercial and geopolitical turbulence. The puzzle pieces, one to six, are the six DURF themes."
+ },
+ {
+  "region": "broccoli-chain",
+  "tone": "broc",
+  "title": "Same sources, different purpose",
+  "caption": "BROCCOLI's picture is a copy of the DURF chain. The Dutch sources are the same. Open indexes such as OpenAlex, OpenAIRE and Crossref are now an input.",
+  "say": "Now look at the right side. This is the same picture, copied. And that is on purpose. BROCCOLI starts from the same Dutch sources: the CRIS systems, the repositories, the publishing platforms. Now one difference. In the DURF picture, other indexes and graphs receive data from the repositories. In the BROCCOLI picture, open indexes such as OpenAlex, OpenAIRE and Crossref are an input. So the sources are largely the same. What changes is the purpose: bringing information together for analysis."
+ },
+ {
+  "region": "swap-hub",
+  "tone": "both",
+  "title": "Brought together, in bite-sized chunks",
+  "caption": "In the dashed area, OpenAIRE is replaced by BROCCOLI's ORI data hub. Bronze: raw copies. Silver: cleaned and linked. Gold: bite-sized, documented data products.",
+  "say": "In the dashed area, where DURF has OpenAIRE, BROCCOLI has its ORI data hub. BROCCOLI is a SURF project. It harvests the data into one place and refines it in three layers. Bronze holds raw copies, as they arrive. Silver is cleaned and linked. Gold holds data products: bite-sized and documented. So where DURF makes sure the information is stored and validated, BROCCOLI makes sure it comes together. And it is made available in bite-sized chunks for further analysis. BROCCOLI also has an arrow back: quality signals to the sources, just like DURF's arrow from the Broker."
+ },
+ {
+  "region": "swap-services",
+  "tone": "both",
+  "title": "Fit-for-purpose services need trustworthy data",
+  "caption": "The Portal and KB services are replaced by services such as analytics dashboards, graph analysis (for example Neo4j) and a search index (for example Elasticsearch).",
+  "say": "And where DURF has the Research Portal and the KB services, BROCCOLI has fit-for-purpose services. These are examples, not promises. For example, analytics dashboards for monitoring and research policy. For example, graph analysis in a tool like Neo4j. Or a search index, for example in Elasticsearch. But they all need one thing: data they can trust. If the data is wrong, the dashboard is wrong. That is why the next step matters."
+ },
+ {
+  "region": "contracts",
+  "tone": "both",
+  "title": "Data contracts, on both sides",
+  "caption": "DURF describes what repositories and CRIS deliver as a data contract (Open Data Contract Standard): the Dutch profile on top of the OpenAIRE CERIF guidelines. OpenAIRE and BROCCOLI can harvest against it.",
+  "say": "A small detail, but good to mention: data contracts. A data contract describes what a data set promises. Which fields, which identifiers, what quality, how fresh. So the next party in the chain can rely on it. DURF already uses them. In our data mesh work, we describe what each repository and CRIS delivers in the Open Data Contract Standard. That is the Dutch application profile, on top of the OpenAIRE guidelines for CERIF. OpenAIRE and BROCCOLI can both harvest against that same contract. In the BROCCOLI picture, the tick icons show where data is handed over."
+ },
+ {
+  "region": "bridge",
+  "tone": "both",
+  "title": "DURF's output is BROCCOLI's input",
+  "caption": "The Dutch slice of the OpenAIRE Graph is a bronze source for BROCCOLI. \"The gold that DURF gets from OpenAIRE is bronze for BROCCOLI.\"",
+  "say": "Now the arrow between the two pictures. DURF's output is BROCCOLI's input. BROCCOLI reads the Dutch slice of the OpenAIRE Graph as one of its bronze sources. BROCCOLI also reads the same CRIS sources directly. We say it like this: the gold that DURF gets from OpenAIRE is bronze for BROCCOLI. Lakes feeding lakes, held together by contracts. And because the sources are shared, a fix at the source reaches both. When a university improves its metadata, the Research Portal and BROCCOLI's quality dashboard both see it."
+ },
+ {
+  "region": "bridge-back",
+  "tone": "both",
+  "title": "And back: monitoring and feedback",
+  "caption": "BROCCOLI's hub lets us monitor the quality of the Corpus against the agreed data contracts, as the DURF dashboards do. It can also send enriched metadata back to the repositories. OpenAIRE stays connected.",
+  "say": "But it is not a one-way street. BROCCOLI's ORI data hub also gives back to DURF. With it, we can monitor the quality of the Corpus against the data contracts we agreed. Without the hub, that would not have been possible. The DURF dashboards already query BROCCOLI's data lake. BROCCOLI can also send enriched metadata back to the federation of repositories. Today the OpenAIRE Graph and Broker do that for DURF. They are already in production, and we did not know if both project proposals would be funded. And we want to stay connected with OpenAIRE. It is a European infrastructure, with an important role in the EOSC nodes."
+ },
+ {
+  "region": "corpus",
+  "tone": "both",
+  "title": "The medal: Dutch Scholarly Knowledge Corpus",
+  "caption": "About 3.4 million publicly funded works with at least one Dutch-affiliated author, from the early 1800s until today. A commons. DURF is the care side, BROCCOLI the use side.",
+  "say": "So what connects the two? This, in the middle. We call it the Dutch Scholarly Knowledge Corpus. It is the published scholarly work with at least one author from a Dutch research institution. About 3.4 million works, from the early 1800s until today. It was created with public money, so it should be available to the public. That makes it a commons: a shared resource. DURF and BROCCOLI are two sides of this same medal. DURF is on the care side. BROCCOLI is on the use side."
+ },
+ {
+  "region": "care-use",
+  "tone": "both",
+  "title": "Used, so valued. Maintained, so trusted.",
+  "caption": "If the Corpus is not used, nobody sees it as valuable to take care of. If it is not maintained, nobody wants to use it. Use and care need each other.",
+  "say": "And here is why we need each other. A commons only stays healthy when the people who use it also take care of it. If the Corpus is not used, it is not seen as something valuable to take care of. Then the care stops. If it is not well maintained, nobody wants to use it. Then the use stops. BROCCOLI puts the Corpus to use for analysis, so people see its value. DURF keeps it well maintained, available and trusted. So we need both sides."
+ },
+ {
+  "region": "overview",
+  "tone": "both",
+  "title": "Questions for us to explore together",
+  "caption": "Where do our chains meet? Which hand-overs would benefit from a data contract? How can BROCCOLI's quality signals reach the sources? What would we like to try first?",
+  "say": "Let me end with some questions, not answers. These are for us to discuss together. Where exactly do our two chains meet today, and who do we talk to there? Which hand-overs would benefit from a data contract, and what should it promise? How can quality signals from BROCCOLI reach the institutions that fix their data at the source? And maybe: is there one small thing we could try together, to see how it works? I am curious what you think."
+ }
+];
+window.DB_EXTRA = "<h3>Elevator line</h3><p>\"DURF takes care of the Dutch Scholarly Knowledge Corpus at the source, BROCCOLI brings it together for analysis, and the Corpus only stays valuable if we both use it and take care of it.\"</p><h3>Likely questions</h3><dl><dt>\"Are DURF and BROCCOLI doing the same thing twice?\"</dt><dd>No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs, and BROCCOLI gives back: quality monitoring against the agreed data contracts, and possibly enriched metadata for the repositories.</dd><dt>\"Will DURF deliver data contracts to BROCCOLI?\"</dt><dd>DURF already describes what the repositories and CRIS systems deliver in the Open Data Contract Standard: the Dutch application profile on top of the OpenAIRE guidelines for CERIF. BROCCOLI can harvest against that same contract, just like OpenAIRE. Who maintains which contract, and for which other hand-overs, is to be agreed.</dd><dt>\"If BROCCOLI finds an error in the data, who fixes it?\"</dt><dd>In the DURF approach the institutions stay in charge of their records: enrichment suggestions go back to them, and they decide what to accept. When a university improves its metadata at the source, both the Research Portal and BROCCOLI's quality dashboard see it. How BROCCOLI's quality signals reach the institutions in practice is to be agreed.</dd></dl>";
+/* STEPS:end */
+
+const $ = (id) => document.getElementById(id);
+const frame = $('db-frame'), stage = $('db-stage'), panel = $('db-panel');
+const spots = [$('db-spot'), $('db-spot2'), $('db-spot3')], mask = $('db-mask');
+let cur = -1, notesOn = false;
+
+function union(rs) {
+  const x0 = Math.min(...rs.map(r => r[0])), y0 = Math.min(...rs.map(r => r[1]));
+  const x1 = Math.max(...rs.map(r => r[0] + r[2])), y1 = Math.max(...rs.map(r => r[1] + r[3]));
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+function camera(rect) {
+  const fw = frame.clientWidth, fh = frame.clientHeight;
+  const touring = frame.classList.contains('tour');
+  const bottom = touring && !panel.hidden ? panel.offsetHeight + 24 : 0;
+  const pad = touring ? 40 : 0, top = touring ? 16 : 0;
+  const aw = fw - pad * 2, ah = fh - bottom - top - pad;
+  let [x, y, w, h] = rect;
+  if (touring) { const m = 0.06; x -= w * m; y -= h * m; w *= 1 + 2 * m; h *= 1 + 2 * m; }
+  const s = Math.min(aw / w, ah / h);
+  const tx = pad + (aw - w * s) / 2 - x * s, ty = top + (ah - h * s) / 2 - y * s;
+  stage.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+}
+function fitRest() { camera([0, 0, 4000, 2450]); }
+
+function show(i) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  const st = STEPS[cur], rs = R[st.region] || R.overview;
+  $('db-count').textContent = (cur + 1) + ' / ' + STEPS.length;
+  $('db-bar').style.width = ((cur + 1) / STEPS.length * 100) + '%';
+  $('db-title').textContent = st.title;
+  $('db-cap').textContent = st.caption;
+  $('db-notes').textContent = st.say;
+  $('db-prev').disabled = cur === 0;
+  $('db-next').textContent = cur === STEPS.length - 1 ? 'Finish' : 'Next';
+  spots.forEach((sp, k) => {
+    const r = rs[k];
+    sp.classList.toggle('on', !!r && st.region !== 'overview');
+    sp.classList.remove('broc-c', 'both-c'); if (TONE[st.tone]) sp.classList.add(TONE[st.tone]);
+    if (r) Object.assign(sp.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
+  });
+  const hole = ([x, y, w, h]) => { const r34 = Math.min(34, w / 2 - 1, h / 2 - 1); return `M${x + r34},${y}h${w - 2 * r34}a${r34},${r34} 0 0 1 ${r34},${r34}v${h - 2 * r34}a${r34},${r34} 0 0 1 -${r34},${r34}h-${w - 2 * r34}a${r34},${r34} 0 0 1 -${r34},-${r34}v-${h - 2 * r34}a${r34},${r34} 0 0 1 ${r34},-${r34}z`; };
+  mask.querySelector('path').setAttribute('d', 'M-4000,-4000H8000V8000H-4000Z' + rs.map(hole).join(''));
+  mask.classList.toggle('on', st.region !== 'overview');
+  stage.classList.add('is-moving');
+  requestAnimationFrame(() => camera(camRect(st)));
+  try { history.replaceState(null, '', '#step-' + (cur + 1)); } catch (e) {}
+}
+function start(i) {
+  document.documentElement.classList.add('is-touring');
+  frame.classList.add('tour'); panel.hidden = false;
+  show(i || 0);
+  $('db-next').focus();
+}
+function stop() {
+  document.documentElement.classList.remove('is-touring');
+  frame.classList.remove('tour'); panel.hidden = true;
+  spots.forEach(sp => sp.classList.remove('on')); mask.classList.remove('on');
+  stage.classList.remove('is-moving'); fitRest();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  $('db-start').focus();
+}
+function toggleNotes() {
+  notesOn = !notesOn; $('db-notes').hidden = !notesOn;
+  $('db-notes-btn').setAttribute('aria-pressed', String(notesOn));
+  if (cur >= 0) camera(camRect(STEPS[cur]));
+}
+
+$('db-start').addEventListener('click', () => start(0));
+$('db-next').addEventListener('click', () => cur === STEPS.length - 1 ? stop() : show(cur + 1));
+$('db-prev').addEventListener('click', () => show(cur - 1));
+$('db-close').addEventListener('click', stop);
+$('db-notes-btn').addEventListener('click', toggleNotes);
+document.addEventListener('keydown', (e) => {
+  if (panel.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k) && !(k === 'Enter' && e.target.tagName === 'BUTTON')) { e.preventDefault(); cur === STEPS.length - 1 ? stop() : show(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); show(cur - 1); }
+  else if (k === 'Escape') { e.preventDefault(); stop(); }
+  else if (k === 'n' || k === 'N') { e.preventDefault(); toggleNotes(); }
+  else if (k === 'Home') { e.preventDefault(); show(0); }
+  else if (k === 'End') { e.preventDefault(); show(STEPS.length - 1); }
+});
+frame.addEventListener('click', (e) => { if (!frame.classList.contains('tour')) start(0); });
+new ResizeObserver(() => { stage.classList.remove('is-moving'); if (cur >= 0 && !panel.hidden) camera(camRect(STEPS[cur])); else fitRest(); }).observe(frame);
+
+// The story as text, and the presenter script.
+const list = $('db-story-list'), script = $('db-script');
+STEPS.forEach((st, i) => {
+  const li = document.createElement('li');
+  const h = document.createElement('h3'); h.textContent = st.title;
+  const p = document.createElement('p'); p.textContent = st.caption;
+  li.append(h, p); list.append(li);
+});
+const ol = document.createElement('ol');
+STEPS.forEach((st) => {
+  const li = document.createElement('li');
+  const h = document.createElement('h3'); h.textContent = st.title;
+  const show = document.createElement('p'); show.className = 'show'; show.textContent = 'On screen: ' + st.caption;
+  const say = document.createElement('p'); say.className = 'say'; say.textContent = st.say;
+  li.append(h, show, say); ol.append(li);
+});
+script.append(ol);
+if (window.DB_EXTRA) script.insertAdjacentHTML('beforeend', window.DB_EXTRA);
+
+fitRest();
+const m = /^#step-(\d+)$/.exec(location.hash);
+if (m && STEPS.length) start(Number(m[1]) - 1);
+</script>
+</body>
+</html>

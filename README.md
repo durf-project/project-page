@@ -17,6 +17,7 @@ portal/durf-project-page.html      bare HTML for the Netherlands Research Portal
 scripts/build-portal.mjs           builds the portal HTML from content/*.md
 .github/workflows/build-portal.yml rebuilds the portal HTML when content/ changes on main
 .github/ISSUE_TEMPLATE/feedback.yml the form behind the feedback button
+durf-and-broccoli/                 infographic with a guided tour: how DURF and BROCCOLI relate
 ```
 
 ## Editing the text
@@ -57,3 +58,19 @@ block that fetch. Run a local server instead: `python3 -m http.server`, then ope
 ## Licence
 
 EUPL v1.2, see [LICENSE](LICENSE).
+
+## DURF and BROCCOLI infographic
+
+[`durf-and-broccoli/`](durf-and-broccoli/) explains how DURF and SURF's BROCCOLI project relate:
+the DURF information chain and a BROCCOLI copy of it side by side, with the Dutch Scholarly
+Knowledge Corpus as the medal both belong to. **Start the tour** pans and zooms through 14 steps
+(arrow keys, space or a presenter clicker; N shows the speaker notes).
+
+- `durf-and-broccoli/script.md` is the source of the tour and the presenter script. After editing
+  it, run `python3 tools/durf-and-broccoli-steps.py` to copy the steps into `index.html`.
+- `durf-and-broccoli/broccoli-information-chain.svg` is drawn by `tools/broccoli-information-chain.py`
+  (same helpers and grid as the position paper's `tools/information-chain.py`).
+- `python3 tools/durf-and-broccoli-standalone.py` writes one self-contained HTML file (design
+  system and pictures inlined) for a laptop without internet; it needs the durf-design-system and
+  position-paper repositories cloned next to this one.
+
