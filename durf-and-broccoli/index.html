@@ -166,6 +166,8 @@ button.db-start { font: 700 1.0625rem/1 var(--font-heading); padding: .85rem 1.4
         <path class="bridge" d="M1944,670 C2010,670 1990,353 2060,353 L2124,353"/>
         <path class="head" d="M2134,353 l-38,-22 v44 z"/>
         <path class="loop" d="M2000,560 L2000,1290"/>
+        <!-- DURF's own data contract: what repositories and CRIS deliver to OpenAIRE (Open Data Contract Standard) -->
+        <g transform="translate(525 592)"><rect width="36" height="46" rx="5" fill="#fff" stroke="var(--durf)" stroke-width="3"/><path d="M8,25 L15,34 L29,14" fill="none" stroke="var(--durf)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
         <!-- DURF cares for the Corpus, BROCCOLI draws from it -->
         <path class="flow-durf" d="M1330,1830 L1405,1830"/><path d="M1440,1830 l-40,-24 v48 z" fill="var(--durf)"/>
         <path class="flow-broc" d="M2560,1830 L2645,1830"/><path d="M2680,1830 l-40,-24 v48 z" fill="var(--broc)"/>
@@ -252,6 +254,7 @@ const R = {
   'swap-services': [[1430, 580, 490, 500], [3450, 580, 490, 500]],
   'broccoli-services': [[3450, 580, 490, 500]],
   'broccoli-contracts': [[2512, 590, 66, 76], [3468, 746, 64, 74], [3585, 1130, 340, 72]],
+  contracts: [[500, 575, 86, 110], [2500, 575, 90, 110], [3455, 735, 90, 100]],
   bridge: [[1440, 260, 1120, 1160]],
   corpus: [[1450, 1400, 1100, 1010]],
   'durf-card': [[140, 1420, 1200, 760]],
@@ -259,7 +262,7 @@ const R = {
   'care-use': [[120, 1405, 3760, 1020]]
 };
 /* Where the camera should frame more than the highlighted rectangles. */
-const CAM = { 'broccoli-contracts': [2060, 240, 1900, 1040] };
+const CAM = { 'broccoli-contracts': [2060, 240, 1900, 1040], contracts: [20, 240, 3960, 1040] };
 const camRect = (st) => CAM[st.region] || union(R[st.region] || R.overview);
 const TONE = { durf: '', broc: 'broc-c', both: 'both-c' };
 /* STEPS:start (generated from script.md by tools/durf-and-broccoli-steps.py; edit script.md) */
@@ -321,11 +324,11 @@ const STEPS = [
   "say": "And where DURF has the Research Portal and the KB services, BROCCOLI has fit-for-purpose services. These are examples, not promises. For example, analytics dashboards for monitoring and research policy. For example, graph analysis in a tool like Neo4j. Or a search index, for example in Elasticsearch. But they all need one thing: data they can trust. If the data is wrong, the dashboard is wrong. That is why the next step matters."
  },
  {
-  "region": "broccoli-contracts",
-  "tone": "broc",
-  "title": "Data contracts: what the data promises",
-  "caption": "Data contracts sit where data is handed over: from the sources into bronze, and from gold to the services. A contract says what a data set promises.",
-  "say": "A small detail, but good to mention. Do you see the little document icons with a tick? Those are data contracts. They sit where data is handed over. From the sources into bronze, and from gold to the services. A data contract describes what a data set promises. Which fields, which identifiers, what quality, how fresh. So the next person in the chain can rely on it."
+  "region": "contracts",
+  "tone": "both",
+  "title": "Data contracts, on both sides",
+  "caption": "DURF describes what repositories and CRIS deliver as a data contract (Open Data Contract Standard): the Dutch profile on top of the OpenAIRE CERIF guidelines. OpenAIRE and BROCCOLI can harvest against it.",
+  "say": "A small detail, but good to mention: data contracts. A data contract describes what a data set promises. Which fields, which identifiers, what quality, how fresh. So the next party in the chain can rely on it. DURF already uses them. In our data mesh work, we describe what each repository and CRIS delivers in the Open Data Contract Standard. That is the Dutch application profile, on top of the OpenAIRE guidelines for CERIF. OpenAIRE and BROCCOLI can both harvest against that same contract. In the BROCCOLI picture, the tick icons show where data is handed over."
  },
  {
   "region": "bridge",
@@ -356,7 +359,7 @@ const STEPS = [
   "say": "Let me end with some questions, not answers. These are for us to discuss together. Where exactly do our two chains meet today, and who do we talk to there? Which hand-overs would benefit from a data contract, and what should it promise? How can quality signals from BROCCOLI reach the institutions that fix their data at the source? And maybe: is there one small thing we could try together, to see how it works? I am curious what you think."
  }
 ];
-window.DB_EXTRA = "<h3>Elevator line</h3><p>\"DURF takes care of the Dutch Scholarly Knowledge Corpus at the source, BROCCOLI brings it together for analysis, and the Corpus only stays valuable if we both use it and take care of it.\"</p><h3>Likely questions</h3><dl><dt>\"Are DURF and BROCCOLI doing the same thing twice?\"</dt><dd>No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs.</dd><dt>\"Will DURF deliver data contracts to BROCCOLI?\"</dt><dd>That is to be agreed. The idea in the DURF data mesh write-up is that a data contract describes what a data set promises (fields, identifiers, quality, freshness) so a consumer can rely on it. Who writes which contract, and for which hand-over, has not been settled.</dd><dt>\"If BROCCOLI finds an error in the data, who fixes it?\"</dt><dd>In the DURF approach the institutions stay in charge of their records: enrichment suggestions go back to them, and they decide what to accept. When a university improves its metadata at the source, both the Research Portal and BROCCOLI's quality dashboard see it. How BROCCOLI's quality signals reach the institutions in practice is to be agreed.</dd></dl>";
+window.DB_EXTRA = "<h3>Elevator line</h3><p>\"DURF takes care of the Dutch Scholarly Knowledge Corpus at the source, BROCCOLI brings it together for analysis, and the Corpus only stays valuable if we both use it and take care of it.\"</p><h3>Likely questions</h3><dl><dt>\"Are DURF and BROCCOLI doing the same thing twice?\"</dt><dd>No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs.</dd><dt>\"Will DURF deliver data contracts to BROCCOLI?\"</dt><dd>DURF already describes what the repositories and CRIS systems deliver in the Open Data Contract Standard: the Dutch application profile on top of the OpenAIRE guidelines for CERIF. BROCCOLI can harvest against that same contract, just like OpenAIRE. Who maintains which contract, and for which other hand-overs, is to be agreed.</dd><dt>\"If BROCCOLI finds an error in the data, who fixes it?\"</dt><dd>In the DURF approach the institutions stay in charge of their records: enrichment suggestions go back to them, and they decide what to accept. When a university improves its metadata at the source, both the Research Portal and BROCCOLI's quality dashboard see it. How BROCCOLI's quality signals reach the institutions in practice is to be agreed.</dd></dl>";
 /* STEPS:end */
 
 const $ = (id) => document.getElementById(id);
