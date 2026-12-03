@@ -7,7 +7,7 @@ The tour runs on [the infographic](https://durf-project.github.io/project-page/d
 **Elevator line (open or close with it):**
 "DURF takes care of the Dutch Scholarly Knowledge Corpus at the source, BROCCOLI brings it together for analysis, and the Corpus only stays valuable if we both use it and take care of it."
 
-**At a glance:** 13 steps, about 1020 spoken words, about 8 minutes at 130 words per minute. Each step lists the region id, the on-screen title, the caption for the beamer box, and what Maurice says.
+**At a glance:** 14 steps, about 1130 spoken words, about 9 minutes at 130 words per minute. Each step lists the region id, the on-screen title, the caption for the beamer box, and what Maurice says.
 
 ---
 
@@ -93,7 +93,15 @@ A small detail, but good to mention: data contracts. A data contract describes w
 **Spoken (85 words):**
 Now the arrow between the two pictures. DURF's output is BROCCOLI's input. BROCCOLI reads the Dutch slice of the OpenAIRE Graph as one of its bronze sources. BROCCOLI also reads the same CRIS sources directly. We say it like this: the gold that DURF gets from OpenAIRE is bronze for BROCCOLI. Lakes feeding lakes, held together by contracts. And because the sources are shared, a fix at the source reaches both. When a university improves its metadata, the Research Portal and BROCCOLI's quality dashboard both see it.
 
-### Step 11 · `corpus`
+### Step 11 · `bridge-back`
+**Title:** And back: monitoring and feedback
+
+**Caption:** BROCCOLI's hub lets us monitor the quality of the Corpus against the agreed data contracts, as the DURF dashboards do. It can also send enriched metadata back to the repositories. OpenAIRE stays connected.
+
+**Spoken (112 words):**
+But it is not a one-way street. BROCCOLI's ORI data hub also gives back to DURF. With it, we can monitor the quality of the Corpus against the data contracts we agreed. Without the hub, that would not have been possible. The DURF dashboards already query BROCCOLI's data lake. BROCCOLI can also send enriched metadata back to the federation of repositories. Today the OpenAIRE Graph and Broker do that for DURF. They are already in production, and we did not know if both project proposals would be funded. And we want to stay connected with OpenAIRE. It is a European infrastructure, with an important role in the EOSC nodes.
+
+### Step 12 · `corpus`
 **Title:** The medal: Dutch Scholarly Knowledge Corpus
 
 **Caption:** About 3.4 million publicly funded works with at least one Dutch-affiliated author, from the early 1800s until today. A commons. DURF is the care side, BROCCOLI the use side.
@@ -101,7 +109,7 @@ Now the arrow between the two pictures. DURF's output is BROCCOLI's input. BROCC
 **Spoken (87 words):**
 So what connects the two? This, in the middle. We call it the Dutch Scholarly Knowledge Corpus. It is the published scholarly work with at least one author from a Dutch research institution. About 3.4 million works, from the early 1800s until today. It was created with public money, so it should be available to the public. That makes it a commons: a shared resource. DURF and BROCCOLI are two sides of this same medal. DURF is on the care side. BROCCOLI is on the use side.
 
-### Step 12 · `care-use`
+### Step 13 · `care-use`
 **Title:** Used, so valued. Maintained, so trusted.
 
 **Caption:** If the Corpus is not used, nobody sees it as valuable to take care of. If it is not maintained, nobody wants to use it. Use and care need each other.
@@ -109,7 +117,7 @@ So what connects the two? This, in the middle. We call it the Dutch Scholarly Kn
 **Spoken (79 words):**
 And here is why we need each other. A commons only stays healthy when the people who use it also take care of it. If the Corpus is not used, it is not seen as something valuable to take care of. Then the care stops. If it is not well maintained, nobody wants to use it. Then the use stops. BROCCOLI puts the Corpus to use for analysis, so people see its value. DURF keeps it well maintained, available and trusted. So we need both sides.
 
-### Step 13 · `overview`
+### Step 14 · `overview`
 **Title:** Questions for us to explore together
 
 **Caption:** Where do our chains meet? Which hand-overs would benefit from a data contract? How can BROCCOLI's quality signals reach the sources? What would we like to try first?
@@ -122,7 +130,7 @@ Let me end with some questions, not answers. These are for us to discuss togethe
 ## Likely questions from the BROCCOLI audience
 
 **1. "Are DURF and BROCCOLI doing the same thing twice?"**
-No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs.
+No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs, and BROCCOLI gives back: quality monitoring against the agreed data contracts, and possibly enriched metadata for the repositories.
 
 **2. "Will DURF deliver data contracts to BROCCOLI?"**
 DURF already describes what the repositories and CRIS systems deliver in the Open Data Contract Standard: the Dutch application profile on top of the OpenAIRE guidelines for CERIF. BROCCOLI can harvest against that same contract, just like OpenAIRE. Who maintains which contract, and for which other hand-overs, is to be agreed.

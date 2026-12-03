@@ -63,7 +63,7 @@ EUPL v1.2, see [LICENSE](LICENSE).
 
 [`durf-and-broccoli/`](durf-and-broccoli/) explains how DURF and SURF's BROCCOLI project relate:
 the DURF information chain and a BROCCOLI copy of it side by side, with the Dutch Scholarly
-Knowledge Corpus as the medal both belong to. **Start the tour** pans and zooms through 13 steps
+Knowledge Corpus as the medal both belong to. **Start the tour** pans and zooms through 14 steps
 (arrow keys, space or a presenter clicker; N shows the speaker notes).
 
 - `durf-and-broccoli/script.md` is the source of the tour and the presenter script. After editing

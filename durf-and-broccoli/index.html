@@ -60,6 +60,7 @@ button.db-start { font: 700 1.0625rem/1 var(--font-heading); padding: .85rem 1.4
 .db-overlay { position: absolute; inset: 0; width: 4000px; height: 2450px; pointer-events: none; overflow: visible; }
 .db-overlay .bridge { fill: none; stroke: var(--foreground); stroke-width: 9; stroke-dasharray: 26 18; stroke-linecap: round; }
 .db-overlay .head { fill: var(--foreground); }
+.db-overlay .back { fill: none; stroke: var(--broc); stroke-width: 9; stroke-dasharray: 26 18; stroke-linecap: round; }
 .db-overlay .flow-durf { fill: none; stroke: var(--durf); stroke-width: 12; stroke-linecap: round; }
 .db-overlay .flow-broc { fill: none; stroke: var(--broc); stroke-width: 12; stroke-linecap: round; }
 .db-overlay .loop { fill: none; stroke: var(--muted-foreground); stroke-width: 8; stroke-dasharray: 4 16; stroke-linecap: round; }
@@ -166,6 +167,9 @@ button.db-start { font: 700 1.0625rem/1 var(--font-heading); padding: .85rem 1.4
         <path class="bridge" d="M1944,670 C2010,670 1990,353 2060,353 L2124,353"/>
         <path class="head" d="M2134,353 l-38,-22 v44 z"/>
         <path class="loop" d="M2000,560 L2000,1290"/>
+        <!-- and back: quality monitoring and feedback from BROCCOLI to the federation -->
+        <path class="back" d="M2056,880 C1990,880 2010,1000 1956,1000"/>
+        <path d="M1944,1000 l38,-22 v44 z" fill="var(--broc)"/>
         <!-- DURF's own data contract: what repositories and CRIS deliver to OpenAIRE (Open Data Contract Standard) -->
         <g transform="translate(525 592)"><rect width="36" height="46" rx="5" fill="#fff" stroke="var(--durf)" stroke-width="3"/><path d="M8,25 L15,34 L29,14" fill="none" stroke="var(--durf)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
         <!-- DURF cares for the Corpus, BROCCOLI draws from it -->
@@ -175,7 +179,7 @@ button.db-start { font: 700 1.0625rem/1 var(--font-heading); padding: .85rem 1.4
         <path class="loop" d="M1560,1500 C1700,1360 2300,1360 2440,1500"/>
         <path class="loop" d="M2440,2160 C2300,2300 1700,2300 1560,2160"/>
       </svg>
-      <div class="db-pill" style="left:2000px;top:1345px">DURF's output is BROCCOLI's input<small>the Dutch slice of the OpenAIRE Graph, the same CRIS sources</small></div>
+      <div class="db-pill" style="left:2000px;top:1345px">DURF's output is BROCCOLI's input<small>and back: quality monitoring and feedback to the repositories</small></div>
 
       <div class="db-card durf">
         <h2>DURF takes care</h2>
@@ -256,13 +260,14 @@ const R = {
   'broccoli-contracts': [[2512, 590, 66, 76], [3468, 746, 64, 74], [3585, 1130, 340, 72]],
   contracts: [[500, 575, 86, 110], [2500, 575, 90, 110], [3455, 735, 90, 100]],
   bridge: [[1440, 260, 1120, 1160]],
+  'bridge-back': [[90, 480, 410, 420], [1925, 840, 150, 190], [2500, 790, 880, 190]],
   corpus: [[1450, 1400, 1100, 1010]],
   'durf-card': [[140, 1420, 1200, 760]],
   'broccoli-card': [[2660, 1420, 1200, 760]],
   'care-use': [[120, 1405, 3760, 1020]]
 };
 /* Where the camera should frame more than the highlighted rectangles. */
-const CAM = { 'broccoli-contracts': [2060, 240, 1900, 1040], contracts: [20, 240, 3960, 1040] };
+const CAM = { 'broccoli-contracts': [2060, 240, 1900, 1040], contracts: [20, 240, 3960, 1040], 'bridge-back': [20, 240, 3960, 1200] };
 const camRect = (st) => CAM[st.region] || union(R[st.region] || R.overview);
 const TONE = { durf: '', broc: 'broc-c', both: 'both-c' };
 /* STEPS:start (generated from script.md by tools/durf-and-broccoli-steps.py; edit script.md) */
@@ -338,6 +343,13 @@ const STEPS = [
   "say": "Now the arrow between the two pictures. DURF's output is BROCCOLI's input. BROCCOLI reads the Dutch slice of the OpenAIRE Graph as one of its bronze sources. BROCCOLI also reads the same CRIS sources directly. We say it like this: the gold that DURF gets from OpenAIRE is bronze for BROCCOLI. Lakes feeding lakes, held together by contracts. And because the sources are shared, a fix at the source reaches both. When a university improves its metadata, the Research Portal and BROCCOLI's quality dashboard both see it."
  },
  {
+  "region": "bridge-back",
+  "tone": "both",
+  "title": "And back: monitoring and feedback",
+  "caption": "BROCCOLI's hub lets us monitor the quality of the Corpus against the agreed data contracts, as the DURF dashboards do. It can also send enriched metadata back to the repositories. OpenAIRE stays connected.",
+  "say": "But it is not a one-way street. BROCCOLI's ORI data hub also gives back to DURF. With it, we can monitor the quality of the Corpus against the data contracts we agreed. Without the hub, that would not have been possible. The DURF dashboards already query BROCCOLI's data lake. BROCCOLI can also send enriched metadata back to the federation of repositories. Today the OpenAIRE Graph and Broker do that for DURF. They are already in production, and we did not know if both project proposals would be funded. And we want to stay connected with OpenAIRE. It is a European infrastructure, with an important role in the EOSC nodes."
+ },
+ {
   "region": "corpus",
   "tone": "both",
   "title": "The medal: Dutch Scholarly Knowledge Corpus",
@@ -359,7 +371,7 @@ const STEPS = [
   "say": "Let me end with some questions, not answers. These are for us to discuss together. Where exactly do our two chains meet today, and who do we talk to there? Which hand-overs would benefit from a data contract, and what should it promise? How can quality signals from BROCCOLI reach the institutions that fix their data at the source? And maybe: is there one small thing we could try together, to see how it works? I am curious what you think."
  }
 ];
-window.DB_EXTRA = "<h3>Elevator line</h3><p>\"DURF takes care of the Dutch Scholarly Knowledge Corpus at the source, BROCCOLI brings it together for analysis, and the Corpus only stays valuable if we both use it and take care of it.\"</p><h3>Likely questions</h3><dl><dt>\"Are DURF and BROCCOLI doing the same thing twice?\"</dt><dd>No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs.</dd><dt>\"Will DURF deliver data contracts to BROCCOLI?\"</dt><dd>DURF already describes what the repositories and CRIS systems deliver in the Open Data Contract Standard: the Dutch application profile on top of the OpenAIRE guidelines for CERIF. BROCCOLI can harvest against that same contract, just like OpenAIRE. Who maintains which contract, and for which other hand-overs, is to be agreed.</dd><dt>\"If BROCCOLI finds an error in the data, who fixes it?\"</dt><dd>In the DURF approach the institutions stay in charge of their records: enrichment suggestions go back to them, and they decide what to accept. When a university improves its metadata at the source, both the Research Portal and BROCCOLI's quality dashboard see it. How BROCCOLI's quality signals reach the institutions in practice is to be agreed.</dd></dl>";
+window.DB_EXTRA = "<h3>Elevator line</h3><p>\"DURF takes care of the Dutch Scholarly Knowledge Corpus at the source, BROCCOLI brings it together for analysis, and the Corpus only stays valuable if we both use it and take care of it.\"</p><h3>Likely questions</h3><dl><dt>\"Are DURF and BROCCOLI doing the same thing twice?\"</dt><dd>No. They read some of the same data, but for a different purpose. DURF keeps the authoritative data federated at the source, works with OpenAIRE on validation and enrichment, and with the KB on preservation. DURF does not run a lake itself. BROCCOLI brings data together in one hub and refines it for analysis. DURF's output is one of BROCCOLI's inputs, and BROCCOLI gives back: quality monitoring against the agreed data contracts, and possibly enriched metadata for the repositories.</dd><dt>\"Will DURF deliver data contracts to BROCCOLI?\"</dt><dd>DURF already describes what the repositories and CRIS systems deliver in the Open Data Contract Standard: the Dutch application profile on top of the OpenAIRE guidelines for CERIF. BROCCOLI can harvest against that same contract, just like OpenAIRE. Who maintains which contract, and for which other hand-overs, is to be agreed.</dd><dt>\"If BROCCOLI finds an error in the data, who fixes it?\"</dt><dd>In the DURF approach the institutions stay in charge of their records: enrichment suggestions go back to them, and they decide what to accept. When a university improves its metadata at the source, both the Research Portal and BROCCOLI's quality dashboard see it. How BROCCOLI's quality signals reach the institutions in practice is to be agreed.</dd></dl>";
 /* STEPS:end */
 
 const $ = (id) => document.getElementById(id);
