@@ -63,6 +63,16 @@ Data governance for the federation: every party delivers its data as a product, 
 
 - [Open the data contracts](https://durf-project.github.io/durf-data-mesh-architecture/)
 
+### DURF and BROCCOLI
+
+tags: Explainer, Guided tour
+
+![DURF and BROCCOLI side by side: two information chains around the Dutch Scholarly Knowledge Corpus](assets/screens/durf-and-broccoli.webp)
+
+Two projects, two sides of the same medal. DURF keeps a resilient federation of repositories with validated information; BROCCOLI brings that information together in a central ORI data hub for analysis. A guided tour in 14 steps.
+
+- [Start the tour](durf-and-broccoli/)
+
 ### Dashboards
 
 tags: Monitoring, Proof of concept
