@@ -53,6 +53,26 @@ The six themes, their activities and months as a Gantt chart.
 
 - [See the roadmap](https://durf-project.github.io/durf-gantt/)
 
+### In-kind contribution survey
+
+tags: Survey, Roadmap
+
+![The in-kind contribution form: who does what per roadmap activity](assets/screens/in-kind-survey.webp)
+
+Follow-up of the Federation Day theme posters: each cooperation partner tells us who in their organisation takes on which in-kind activity of the roadmap.
+
+- [Fill in the survey](https://durf-project.github.io/durf-gantt/survey/)
+
+### In-kind contributions overview
+
+tags: For theme leads
+
+![The overview of in-kind contributions per activity, institution and person](assets/screens/in-kind-contributions.webp)
+
+The survey answers per roadmap activity, per institution and per person, for theme leads and the steering group. Personal data stays in your browser: you open the answers from the project folder.
+
+- [Open the overview](https://durf-project.github.io/durf-gantt/contributions/)
+
 ### Data contracts
 
 tags: Governance, Draft
@@ -82,6 +102,28 @@ tags: Monitoring, Proof of concept
 Progress monitoring per theme, with charts you can embed in other pages.
 
 - [Open the dashboards](https://durf-project.github.io/dashboards/)
+
+### Metadata extractor
+
+theme: 2
+tags: Tool, Proof of concept
+
+![The metadata extractor: settings for extraction and matching](assets/screens/metadata-extractor.webp)
+
+Extract the metadata from PDFs in your repository or CRIS and link them to CRIS records, OpenAlex, OpenAIRE, ORCID, ROR and OpenAPC in the ORI DuckLake.
+
+- [See the tools](https://durf-project.github.io/dashboards/#tools)
+
+### Full text capture
+
+theme: 3
+tags: Tool, Proof of concept
+
+![Full text capture: choose your repository to see which records can get a PDF](assets/screens/fulltext-capture.webp)
+
+Fill the records in your repository that have no PDF with the PDF a co-authoring institution already has in its repository, or an open access copy.
+
+- [See the tools](https://durf-project.github.io/dashboards/#tools)
 
 ### Netherlands Research Portal
 
